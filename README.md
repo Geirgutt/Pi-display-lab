@@ -397,6 +397,34 @@ cd Pi-display-lab
 bash scripts/setup-cluster.sh
 ```
 
+### Privat GitHub-repo
+
+Kjør `python3 meny.py` på controlleren og velg
+**Konfigurasjon → GitHub deploy keys**. Du kan også kjøre:
+
+```bash
+bash scripts/setup-cluster.sh --github-deploy-keys
+```
+
+Gjør dette mens repoet er offentlig. Oppsettet bruker SSH-tilgangen i
+clusterkonfigurasjonen for å generere én dedikert nøkkel på controlleren og
+hver registrerte worker. Legg de offentlige nøklene som vises inn under
+**Settings → Deploy keys → Add deploy key** på GitHub, én oppføring per
+node. Bruk nodenavnet som tittel og la **Allow write access** stå av.
+Privatnøkkelen blir på noden. [GitHub om deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
+
+Trykk Enter i oppsettet etter at nøklene er lagt til. Det sjekker at
+GitHub godtar hver deploy key og at hver node kan hente `main` via SSH.
+Først når alle testene har passert, bytter oppsettet eksisterende
+checkouts til SSH. Ansible bruker controllerens `origin` når det
+installerer eller oppdaterer workere. Kjør dette oppsettet igjen etter
+at du registrerer nye workere som trenger GitHub-tilgang.
+
+Når alle noder har hentet via SSH, kan repoet gjøres privat i GitHub
+**Settings → Danger Zone → Change repository visibility**.
+
+### Hva oppsettet gjør
+
 Startskriptet oppdager operativsystem og arkitektur, viser manglende verktøy og
 tilbyr å installere dem. Ansible får et eget `.ansible-venv`. Ansible og Core
 oppdateres som et kompatibelt par, mens ferdigbygde systembiblioteker gjenbrukes

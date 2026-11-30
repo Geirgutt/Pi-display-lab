@@ -5,6 +5,9 @@ set -Eeuo pipefail
 SCRIPT_SOURCE="${BASH_SOURCE[0]}"
 [[ "$SCRIPT_SOURCE" == */* ]] || SCRIPT_SOURCE="./$SCRIPT_SOURCE"
 PROJECT_DIR="$(cd -- "${SCRIPT_SOURCE%/*}/.." && pwd)"
+if [[ "${1:-}" == "--github-deploy-keys" && $# -eq 1 ]]; then
+  exec bash "$PROJECT_DIR/scripts/configure-github-deploy-keys.sh"
+fi
 if [[ $EUID -eq 0 ]]; then
   echo "Kjør oppsettet som vanlig bruker med sudo-tilgang, ikke som root."
   exit 1

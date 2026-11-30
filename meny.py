@@ -39,6 +39,8 @@ SECTIONS = {
                ("bash", "scripts/setup-cluster.sh", "--action", "network"), config_required=True),
         Action("Cluster-oppsett / førstegangsinstallasjon", "Start eksisterende oppsettsveiviser.",
                ("bash", "scripts/setup-cluster.sh")),
+        Action("GitHub deploy keys", "Lag én lesetilgang per node og test GitHub før repoet gjøres privat.",
+               ("bash", "scripts/setup-cluster.sh", "--github-deploy-keys"), config_required=True),
     )),
     "2": ("Vedlikehold", (
         Action("Oppdater programvaren", "Hent siste Git-versjon og oppdater nødvendige deler av laben.",

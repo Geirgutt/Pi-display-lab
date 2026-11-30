@@ -3,12 +3,13 @@
 import json
 import os
 import py_compile
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from ansible_environment import check_environment
 from setup_cluster import build_controller_config, write_local_config
@@ -107,6 +108,20 @@ class AnsibleEnvironmentTests(unittest.TestCase):
             variables = json.loads((root / "vars.json").read_text())
             self.assertEqual(variables["ansible_python_interpreter"], "/usr/bin/python3")
             self.assertEqual(variables["ansible_connection"], "ansible.builtin.ssh")
+
+    def test_inventory_uses_controller_origin_for_private_repo(self):
+        project = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            origin = "git@github-pi-display-lab:Geirgutt/Pi-display-lab.git"
+            config = root / "config.json"
+            write_local_config(config, build_controller_config("controller.example", "labuser", ["worker.example"]))
+            main = runpy.run_path(str(project / "scripts/prepare-ansible.py"))["main"]
+            with patch.object(sys, "argv", ["prepare-ansible.py", str(config), str(root), "--revision", "a" * 40]), \
+                 patch.dict(main.__globals__, {"subprocess": Mock(run=Mock(return_value=Mock(stdout=origin)))}):
+                self.assertEqual(main(), 0)
+            variables = json.loads((root / "vars.json").read_text())
+            self.assertEqual(variables["project_repository"], origin)
 
 
 if __name__ == "__main__":

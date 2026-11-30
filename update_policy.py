@@ -26,6 +26,7 @@ QUICK_FILES = {
     "scripts/check-cluster-pki.py",
     "scripts/classify-update.py",
     "scripts/install-cluster.sh",
+    "scripts/prepare-ansible.py",
     "scripts/quick-update-controller.sh",
     "scripts/update.sh",
     "training.py",
